@@ -55,7 +55,13 @@ while ( have_posts() ) :
 				<?php endif; ?>
 
 				<div class="entry-content">
-					<?php the_content(); ?>
+					<?php
+					the_content();
+					wp_link_pages( array(
+						'before' => '<nav class="page-links" aria-label="' . esc_attr__( 'صفحه‌های مطلب', 'haftpa-magazine' ) . '">' . esc_html__( 'صفحه‌ها:', 'haftpa-magazine' ),
+						'after'  => '</nav>',
+					) );
+					?>
 				</div>
 
 				<?php

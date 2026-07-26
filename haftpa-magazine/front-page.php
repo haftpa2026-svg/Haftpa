@@ -8,18 +8,25 @@
 get_header();
 
 /* ---- Featured: sticky posts first, fill with latest ---- */
-$sticky   = get_option( 'sticky_posts' );
-$featured = new WP_Query( array(
-	'posts_per_page'      => 3,
-	'post__in'            => ! empty( $sticky ) ? array_slice( $sticky, 0, 3 ) : array(),
-	'ignore_sticky_posts' => true,
-	'no_found_rows'       => true,
-) );
-if ( $featured->post_count < 3 ) {
-	$exclude  = wp_list_pluck( $featured->posts, 'ID' );
-	$fill     = new WP_Query( array(
+$sticky = array_filter( array_map( 'intval', (array) get_option( 'sticky_posts' ) ) );
+if ( $sticky ) {
+	$featured = new WP_Query( array(
+		'posts_per_page'      => 3,
+		'post__in'            => array_slice( $sticky, 0, 3 ),
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	) );
+} else {
+	$featured = new WP_Query( array(
+		'posts_per_page'      => 3,
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	) );
+}
+if ( $featured->post_count < 3 && $sticky ) {
+	$fill = new WP_Query( array(
 		'posts_per_page'      => 3 - $featured->post_count,
-		'post__not_in'        => $exclude,
+		'post__not_in'        => wp_list_pluck( $featured->posts, 'ID' ),
 		'ignore_sticky_posts' => true,
 		'no_found_rows'       => true,
 	) );
@@ -27,8 +34,6 @@ if ( $featured->post_count < 3 ) {
 	$featured->post_count = count( $featured->posts );
 }
 ?>
-
-<h1 class="screen-reader-text"><?php echo esc_html( get_bloginfo( 'name' ) ); ?> — <?php echo esc_html( get_bloginfo( 'description' ) ); ?></h1>
 
 <?php if ( $featured->post_count ) : ?>
 <section class="section" aria-label="<?php esc_attr_e( 'مطالب ویژه', 'haftpa-magazine' ); ?>">

@@ -93,7 +93,11 @@ function haftpa_mag_default_palette() {
  * @return string Hex color.
  */
 function haftpa_mag_cat_accent( $term_id ) {
-	$color = get_term_meta( $term_id, 'haftpa_accent', true );
+	// Customizer option first (live-preview aware), then term meta mirror.
+	$color = get_option( 'haftpa_accent_cat_' . (int) $term_id );
+	if ( ! $color ) {
+		$color = get_term_meta( $term_id, 'haftpa_accent', true );
+	}
 	if ( $color && preg_match( '/^#[0-9a-fA-F]{6}$/', $color ) ) {
 		return $color;
 	}
@@ -260,6 +264,23 @@ function haftpa_mag_flush_related() {
 	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_haftpa\\_rel\\_%' OR option_name LIKE '\\_transient\\_timeout\\_haftpa\\_rel\\_%'" ); // phpcs:ignore
 }
 add_action( 'save_post_post', 'haftpa_mag_flush_related' );
+
+/**
+ * Clean archive titles (remove «دسته:», «برچسب:» prefixes).
+ *
+ * @param string $title Archive title.
+ * @return string
+ */
+function haftpa_mag_archive_title( $title ) {
+	if ( is_category() || is_tag() ) {
+		return single_term_title( '', false );
+	}
+	if ( is_author() ) {
+		return get_the_author();
+	}
+	return $title;
+}
+add_filter( 'get_the_archive_title', 'haftpa_mag_archive_title' );
 
 /* --------------------------------------------------------------------------
  * Performance
